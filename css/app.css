@@ -1,0 +1,67 @@
+:root {
+  --bg: #3b3b3b; --fg: #fff; --accent: #f2c230; --border: #1b1b1b;
+  --font: system-ui, sans-serif; --radius: 0px; --shadow: 0 4px 0 rgba(0,0,0,.5);
+  --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: var(--font); color: var(--fg); }
+#map { position: fixed; inset: 0; }
+[hidden] { display: none !important; }
+
+.panel-wrap { position: fixed; left: 12px; right: 12px; z-index: 5; display: flex; flex-direction: column; gap: 8px; }
+#top { top: calc(12px + var(--safe-top)); }
+.bottom { bottom: calc(12px + var(--safe-bottom)); }
+.panel { background: var(--bg); color: var(--fg); border: 3px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 14px; }
+.row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+
+#q { width: 100%; font: inherit; font-size: 16px; color: var(--fg); background: transparent; border: 0; outline: 0; }
+#q::placeholder { color: var(--fg); opacity: .65; }
+#search { padding: 10px 14px; }
+#results { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+#results li { padding: 12px 14px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); cursor: pointer; }
+#results li:last-child { border-bottom: 0; }
+#results .sub, .sub { font-size: 12px; opacity: .75; margin-top: 3px; }
+
+.summary { font-size: 20px; }
+#route-card .row { margin-top: 12px; }
+.btn { font: inherit; font-size: 16px; padding: 12px 18px; border: 3px solid var(--border); border-radius: var(--radius); cursor: pointer; color: var(--fg); background: transparent; }
+.btn.primary { background: var(--accent); color: var(--bg); flex: 1; font-weight: 700; }
+.btn.danger { background: #c62828; color: #fff; font-size: 22px; padding: 8px 16px; }
+.btn.ghost { background: transparent; }
+
+.chips { display: flex; gap: 8px; justify-content: center; }
+.chip { font: inherit; font-size: 12px; padding: 8px 12px; background: var(--bg); color: var(--fg); border: 3px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); cursor: pointer; }
+.chip.active { background: var(--accent); color: var(--bg); }
+body.navigating .chips { display: none; }
+
+#hud { position: fixed; top: calc(12px + var(--safe-top)); left: 12px; right: 12px; z-index: 6; }
+.hud-main { display: flex; align-items: center; gap: 14px; }
+.arrow { font-size: 54px; line-height: 1; width: 64px; text-align: center; color: var(--accent); }
+.hud-dist { font-size: 42px; line-height: 1.05; }
+.hud-note { margin-top: 8px; font-size: 14px; padding: 8px 12px; }
+.hud-street { font-size: 16px; margin-top: 4px; opacity: .9; }
+body.offroute .hud-main { animation: blink .6s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .55; } }
+
+.toast { position: fixed; left: 12px; right: 12px; top: 40%; z-index: 20; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.4; }
+
+/* --- Theme flavours --- */
+body[data-theme="blocks"] { --radius: 0px; --shadow: 4px 4px 0 rgba(0,0,0,.6); }
+body[data-theme="blocks"] .panel, body[data-theme="blocks"] .chip, body[data-theme="blocks"] .btn { border-width: 4px; }
+body[data-theme="blocks"] .hud-dist { font-size: 30px; }
+body[data-theme="blocks"] .summary { font-size: 14px; line-height: 1.6; }
+body[data-theme="blocks"] .hud-street, body[data-theme="blocks"] #q, body[data-theme="blocks"] .btn { font-size: 12px; }
+
+body[data-theme="cyber"] { --radius: 0px; --shadow: 0 0 14px rgba(255,43,214,.55); }
+body[data-theme="cyber"] .panel, body[data-theme="cyber"] .btn, body[data-theme="cyber"] .chip {
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  border-width: 2px; }
+body[data-theme="cyber"] .hud-dist, body[data-theme="cyber"] .arrow { text-shadow: 0 0 10px var(--accent), 0 0 2px #fff; }
+body[data-theme="cyber"] .hud-main::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,229,255,.06) 0 2px, transparent 2px 4px); }
+body[data-theme="cyber"] .hud-main { position: relative; }
+
+body[data-theme="western"] { --radius: 10px; --shadow: 3px 4px 0 rgba(59,38,18,.45); }
+body[data-theme="western"] .panel { background-image: radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), transparent 60%); }
+body[data-theme="western"] .btn.primary { color: #f6ead0; }
+body[data-theme="western"] .chip.active { color: #f6ead0; }

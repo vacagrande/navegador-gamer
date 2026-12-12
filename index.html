@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Navegador Gamer</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Navegador">
+  <meta name="theme-color" content="#1b1b1b">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+  <link id="hud-font" rel="stylesheet" href="">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+</head>
+<body>
+  <div id="map"></div>
+
+  <div id="top" class="panel-wrap">
+    <form id="search" class="panel" autocomplete="off">
+      <input id="q" type="search" placeholder="¿A dónde vamos?" enterkeyhint="search" aria-label="Buscar destino">
+    </form>
+    <ul id="results" class="panel" hidden></ul>
+  </div>
+
+  <div id="hud" hidden>
+    <div class="panel hud-main">
+      <div id="hud-arrow" class="arrow">↑</div>
+      <div>
+        <div id="hud-dist" class="hud-dist">—</div>
+        <div id="hud-street" class="hud-street"></div>
+      </div>
+    </div>
+    <div id="hud-note" class="panel hud-note" hidden></div>
+  </div>
+
+  <div id="bottom" class="panel-wrap bottom">
+    <div id="route-card" class="panel" hidden>
+      <div id="route-summary" class="summary"></div>
+      <div id="route-dest" class="sub"></div>
+      <div class="row">
+        <button id="btn-cancel" class="btn ghost" type="button">Cancelar</button>
+        <button id="btn-start" class="btn primary" type="button">Iniciar</button>
+      </div>
+    </div>
+    <div id="nav-bar" class="panel row" hidden>
+      <div id="nav-eta" class="summary"></div>
+      <button id="btn-detour" class="btn ghost" type="button" hidden>Desviar</button>
+      <button id="btn-stop" class="btn danger" type="button" aria-label="Terminar">✕</button>
+    </div>
+    <div id="arrived-card" class="panel" hidden>
+      <div id="arrived-text" class="summary"></div>
+      <button id="btn-done" class="btn primary" type="button">Listo</button>
+    </div>
+    <div id="themes" class="chips">
+      <button class="chip" data-theme="blocks" type="button">Bloques</button>
+      <button class="chip" data-theme="cyber" type="button">Cyber</button>
+      <button class="chip" data-theme="western" type="button">Oeste</button>
+      <button id="btn-locate" class="chip" type="button" aria-label="Centrar en mi ubicación">◎</button>
+    </div>
+  </div>
+
+  <div id="toast" class="panel toast" hidden>
+    <div id="toast-text"></div>
+    <button id="toast-retry" class="btn primary" type="button" hidden>Reintentar</button>
+    <button id="toast-close" class="btn ghost" type="button">OK</button>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
