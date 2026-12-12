@@ -15,7 +15,9 @@ const PARAMS = new URLSearchParams(location.search);
 const SIM = PARAMS.has('sim');
 const SIM_SPEED = Number(PARAMS.get('speed')) || 14; // m/s, e.g. ?sim=1&speed=60 to test fast
 const SIM_DEFAULT_ORIGIN = [-3.7038, 40.4168]; // only used in simulation mode
-const GEO_DENIED = 'Necesito permiso de ubicación para navegar. En el iPhone: Ajustes › Privacidad y seguridad › Localización › Sitios web de Safari y elige «Al usar la app». Luego recarga la página.';
+const GEO_DENIED = window.__nativeApp
+  ? 'Necesito permiso de ubicación para navegar. En el iPhone: Ajustes › Apps › Navegador › Ubicación y elige «Mientras se usa la app».'
+  : 'Necesito permiso de ubicación para navegar. En el iPhone: Ajustes › Privacidad y seguridad › Localización › Sitios web de Safari y elige «Al usar la app». Luego recarga la página.';
 const GEO_UNAVAILABLE = 'No encuentro tu ubicación ahora. Revisa que la localización esté activada; sigo intentando.';
 
 const $ = (id) => document.getElementById(id);
@@ -101,6 +103,7 @@ function setPanels(mode) {
 
 // ---------- Themes ----------
 async function setTheme(id) {
+  console.info('[tema]', id);
   app.theme = getTheme(id);
   localStorage.setItem('theme', app.theme.id);
   const { hud } = app.theme;
