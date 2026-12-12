@@ -4,12 +4,13 @@ import { THEMES, getTheme } from '../js/themes/index.js';
 import { buildStyle } from '../js/themes/style.js';
 import { POI_CATEGORIES, poiSortKeyExpression } from '../js/poi.js';
 import { pixelSvg } from '../js/themes/pixel.js';
+import { readFileSync } from 'node:fs';
 
-const NAMES = { blocks: 'Mundo de bloques', cyber: 'Cyberpunk', western: 'Frontera salvaje' };
+const NAMES = { blocks: 'Mundo de bloques', cyber: 'Cyberpunk', western: 'Frontera salvaje', city: 'Gran ciudad' };
 const LAYER_IDS = ['background', 'water', 'park', 'building', 'road-casing', 'road-minor', 'road-major', 'road-label', 'place-label', 'poi-icons', 'poi-other'];
 
-test('there are exactly the three themes with spec names', () => {
-  assert.deepEqual(Object.keys(THEMES).sort(), ['blocks', 'cyber', 'western']);
+test('there are exactly the four themes with spec names', () => {
+  assert.deepEqual(Object.keys(THEMES).sort(), ['blocks', 'city', 'cyber', 'western']);
   for (const [id, t] of Object.entries(THEMES)) {
     assert.equal(t.id, id);
     assert.equal(t.name, NAMES[id]);
@@ -105,4 +106,17 @@ test('every icon is well-formed XML (no valueless attributes)', () => {
       }
     }
   }
+});
+
+test('city icons are round minimap blips with a white glyph and dark rim', () => {
+  for (const svg of Object.values(THEMES.city.poiIcons)) {
+    assert.ok(svg.includes('data-blip'), 'blip disc');
+    assert.ok(svg.includes('<circle'), 'round');
+    assert.ok(svg.includes('fill="#ffffff"'), 'white glyph');
+  }
+});
+
+test('every theme has a chip in the theme picker', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const id of Object.keys(THEMES)) assert.ok(html.includes(`data-theme="${id}"`), `chip for ${id}`);
 });

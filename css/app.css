@@ -65,3 +65,9 @@ body[data-theme="western"] { --radius: 10px; --shadow: 3px 4px 0 rgba(59,38,18,.
 body[data-theme="western"] .panel { background-image: radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), transparent 60%); }
 body[data-theme="western"] .btn.primary { color: #f6ead0; }
 body[data-theme="western"] .chip.active { color: #f6ead0; }
+
+body[data-theme="city"] { --radius: 4px; --shadow: 0 3px 10px rgba(0,0,0,.45); }
+body[data-theme="city"] .panel, body[data-theme="city"] .chip, body[data-theme="city"] .btn { border-width: 1px; }
+body[data-theme="city"] .hud-main { border-left: 6px solid var(--accent); }
+body[data-theme="city"] .hud-dist, body[data-theme="city"] .summary { font-weight: 700; letter-spacing: .02em; }
+body[data-theme="city"] .btn.primary, body[data-theme="city"] .chip.active { color: #101214; }
