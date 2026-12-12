@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { THEMES, getTheme } from '../js/themes/index.js';
 import { buildStyle } from '../js/themes/style.js';
-import { POI_CATEGORIES } from '../js/poi.js';
+import { POI_CATEGORIES, poiSortKeyExpression } from '../js/poi.js';
 import { pixelSvg } from '../js/themes/pixel.js';
 
 const NAMES = { blocks: 'Mundo de bloques', cyber: 'Cyberpunk', western: 'Frontera salvaje' };
-const LAYER_IDS = ['background', 'water', 'park', 'building', 'road-casing', 'road-minor', 'road-major', 'road-label', 'place-label', 'poi-icons'];
+const LAYER_IDS = ['background', 'water', 'park', 'building', 'road-casing', 'road-minor', 'road-major', 'road-label', 'place-label', 'poi-icons', 'poi-other'];
 
 test('there are exactly the three themes with spec names', () => {
   assert.deepEqual(Object.keys(THEMES).sort(), ['blocks', 'cyber', 'western']);
@@ -53,8 +53,56 @@ test('road labels are placed before POI icons so icons never hide street names',
   assert.ok(ids.indexOf('road-label') > ids.indexOf('poi-icons'));
 });
 
+test('generic places appear only when zoomed in, under the real categories', () => {
+  const layers = buildStyle(THEMES.blocks).layers;
+  const ids = layers.map((l) => l.id);
+  const other = layers.find((l) => l.id === 'poi-other');
+  assert.ok(other.minzoom >= 16);
+  assert.ok(ids.indexOf('poi-other') < ids.indexOf('poi-icons'), 'real categories win collisions');
+  assert.ok(ids.indexOf('road-label') > ids.indexOf('poi-other'));
+});
+
+test('place names show from zoom 16', () => {
+  const poi = buildStyle(THEMES.blocks).layers.find((l) => l.id === 'poi-icons');
+  assert.deepEqual(poi.layout['text-field'].slice(0, 4), ['step', ['zoom'], '', 16]);
+});
+
 test('POI icons thin out by importance', () => {
   const poi = buildStyle(THEMES.blocks).layers.find((l) => l.id === 'poi-icons');
-  assert.deepEqual(poi.layout['symbol-sort-key'], ['get', 'rank']);
+  assert.deepEqual(poi.layout['symbol-sort-key'], poiSortKeyExpression());
   assert.ok(poi.layout['icon-padding'] >= 10);
+});
+
+test('pixelSvg rejects art with uneven rows', () => {
+  assert.throws(() => pixelSvg(['abc', 'ab'], { a: '#000', b: '#fff', c: '#f00' }), /row 1/);
+});
+
+test('blocks icons are 16x16 pixel sprites without a slot frame', () => {
+  for (const svg of Object.values(THEMES.blocks.poiIcons)) assert.match(svg, /width="64" height="64"/);
+});
+
+test('western icons are hand-inked silhouettes, not round badges', () => {
+  for (const svg of Object.values(THEMES.western.poiIcons)) {
+    assert.ok(!svg.includes('<circle'), 'no badge circle');
+    assert.ok(svg.includes('feDisplacementMap'), 'ink wobble filter');
+  }
+});
+
+test('cyber icons are solid glyphs on a chamfered HUD plate', () => {
+  for (const svg of Object.values(THEMES.cyber.poiIcons)) {
+    assert.ok(svg.includes('data-plate'), 'HUD plate');
+    assert.ok(svg.includes('data-solid'), 'solid glyph layer');
+  }
+});
+
+test('every icon is well-formed XML (no valueless attributes)', () => {
+  for (const theme of Object.values(THEMES)) {
+    for (const svg of [...Object.values(theme.poiIcons), theme.vehicleSvg]) {
+      const tags = svg.match(/<[a-zA-Z][^>]*>/g);
+      for (const tag of tags) {
+        const attrs = tag.replace(/^<[a-zA-Z]+/, '').replace(/\/?>$/, '').replace(/[\w:-]+="[^"]*"/g, '').trim();
+        assert.equal(attrs, '', `${theme.id}: bad attribute in ${tag.slice(0, 60)}`);
+      }
+    }
+  }
 });

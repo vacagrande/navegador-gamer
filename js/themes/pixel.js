@@ -1,7 +1,10 @@
 // Turns ASCII pixel art into an SVG string. '.' = transparent.
 export function pixelSvg(rows, colors, scale = 4) {
   const h = rows.length;
-  const w = Math.max(...rows.map((r) => r.length));
+  const w = rows[0].length;
+  rows.forEach((r, i) => {
+    if (r.length !== w) throw new Error(`pixelSvg: row ${i} has ${r.length} pixels, expected ${w}`);
+  });
   let rects = '';
   rows.forEach((row, y) => {
     [...row].forEach((ch, x) => {

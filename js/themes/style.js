@@ -1,5 +1,5 @@
 // Builds a MapLibre style (OpenMapTiles schema via OpenFreeMap) from a theme.
-import { poiIconExpression, poiFilter } from '../poi.js';
+import { poiIconExpression, poiFilter, poiOtherFilter, poiSortKeyExpression } from '../poi.js';
 
 export const TILES_URL = 'https://tiles.openfreemap.org/planet';
 export const GLYPHS_URL = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
@@ -13,6 +13,25 @@ export function buildStyle(theme) {
   const lineCap = s.lineCap || 'round';
   const font = [s.labelFont || 'Noto Sans Regular'];
   const roadW = (k) => ['interpolate', ['exponential', 1.5], ['zoom'], 12, 0.6 * k, 15, 3 * k, 18, 14 * k];
+
+  const name = ['coalesce', ['get', 'name:es'], ['get', 'name']];
+  const poiLayer = (id, minzoom, filter, size) => ({
+    id, type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom, filter,
+    layout: {
+      'icon-image': poiIconExpression(),
+      'icon-size': size,
+      'icon-allow-overlap': false,
+      'icon-padding': 12,
+      'symbol-sort-key': poiSortKeyExpression(),
+      'text-field': ['step', ['zoom'], '', 16, name],
+      'text-font': font,
+      'text-size': 11,
+      'text-offset': [0, 1.6],
+      'text-anchor': 'top',
+      'text-optional': true,
+    },
+    paint: { 'text-color': p.label, 'text-halo-color': p.labelHalo, 'text-halo-width': 1.5 },
+  });
 
   const layers = [
     theme.backgroundPattern
@@ -72,24 +91,8 @@ export function buildStyle(theme) {
       layout: { 'text-field': ['coalesce', ['get', 'name:es'], ['get', 'name']], 'text-font': font, 'text-size': ['interpolate', ['linear'], ['zoom'], 8, 11, 14, 15] },
       paint: { 'text-color': p.label, 'text-halo-color': p.labelHalo, 'text-halo-width': 2 },
     },
-    {
-      id: 'poi-icons', type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 15,
-      filter: poiFilter(),
-      layout: {
-        'icon-image': poiIconExpression(),
-        'icon-size': 1,
-        'icon-allow-overlap': false,
-        'icon-padding': 12,
-        'symbol-sort-key': ['get', 'rank'],
-        'text-field': ['step', ['zoom'], '', 17, ['coalesce', ['get', 'name:es'], ['get', 'name']]],
-        'text-font': font,
-        'text-size': 11,
-        'text-offset': [0, 1.6],
-        'text-anchor': 'top',
-        'text-optional': true,
-      },
-      paint: { 'text-color': p.label, 'text-halo-color': p.labelHalo, 'text-halo-width': 1.5 },
-    },
+    poiLayer('poi-other', 16, poiOtherFilter(), 0.8),
+    poiLayer('poi-icons', 15, poiFilter(), 1),
     {
       id: 'road-label', type: 'symbol', source: 'openmaptiles', 'source-layer': 'transportation_name', minzoom: 14,
       layout: { 'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name:es'], ['get', 'name']], 'text-font': font, 'text-size': 12 },

@@ -1,19 +1,22 @@
 // "Frontera salvaje": old paper-map western theme (original design).
-import { WESTERN_GLYPHS } from './glyphs.js';
+import { WESTERN_GLYPHS, glyphMarkup, haloMarkup } from './glyphs.js';
 
-const INK = '#3b2612';
+const INK = '#2b1a0c';
+const PAPER = '#ecdcb4';
 
-function badge(glyph) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
-<circle cx="28" cy="28" r="25" fill="#ecdcb4" stroke="${INK}" stroke-width="2.5"/>
-<circle cx="28" cy="28" r="21" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="2 2"/>
-<g transform="translate(14 14) scale(1.17)" fill="none" stroke="${INK}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${glyph}</g>
-</svg>`;
+// Ink silhouette drawn straight on the map, with a wobbly hand-drawn edge and a paper halo.
+function inkIcon(glyph, seed) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs><filter id="w" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="${seed}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+<g transform="translate(4 4) scale(2.33)" filter="url(#w)">
+<g opacity="0.9">${haloMarkup(glyph, PAPER, 2.6)}</g>
+${glyphMarkup(glyph, INK, PAPER, 2)}
+</g></svg>`;
 }
 
 // Stagecoach with two horses, seen from above, pointing up (north).
 const VEHICLE = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="84" viewBox="0 0 48 84">
-<g fill="${INK}" stroke="#ecdcb4" stroke-width="1.5">
+<g fill="${INK}" stroke="${PAPER}" stroke-width="1.5">
 <ellipse cx="16" cy="14" rx="5" ry="11"/><ellipse cx="32" cy="14" rx="5" ry="11"/>
 <circle cx="16" cy="4" r="3"/><circle cx="32" cy="4" r="3"/>
 <path d="M24 24v10" stroke="${INK}" stroke-width="3"/>
@@ -55,7 +58,7 @@ export const western = {
   routeWidth: 6,
   routeDash: [2, 1.5],
   vehicleSvg: VEHICLE,
-  poiIcons: Object.fromEntries(Object.entries(WESTERN_GLYPHS).map(([k, g]) => [k, badge(g)])),
+  poiIcons: Object.fromEntries(Object.entries(WESTERN_GLYPHS).map(([k, g], i) => [k, inkIcon(g, i + 2)])),
   voice: {
     far: 'Forastero,', near: 'Atento, vaquero,', now: '¡Ahora!',
     arrive: 'Llegaste, forastero. Fin del camino.', reroute: 'Te desviaste del sendero. Buscando otro camino.',

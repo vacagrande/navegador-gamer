@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Íconos por tema</title>
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; background: #222; color: #eee; }
+  section { padding: 10px 14px; }
+  h2 { margin: 0 0 10px; font-size: 15px; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+  figure { margin: 0; text-align: center; font-size: 11px; }
+  figure img.big { width: 60px; height: 60px; image-rendering: pixelated; display: block; }
+  figure img.real { width: 32px; height: 32px; display: block; margin: 6px auto 2px; }
+</style>
+</head>
+<body>
+<script type="module">
+  import { THEMES } from '../js/themes/index.js';
+  const url = (svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  for (const t of Object.values(THEMES)) {
+    const sec = document.createElement('section');
+    sec.style.background = t.palette.background;
+    sec.style.color = t.palette.label;
+    sec.innerHTML = `<h2>${t.name}</h2><div class="row"></div>`;
+    const row = sec.querySelector('.row');
+    for (const [cat, svg] of [...Object.entries(t.poiIcons), ['vehículo', t.vehicleSvg]]) {
+      const f = document.createElement('figure');
+      f.innerHTML = `<img class="big" src="${url(svg)}"><img class="real" src="${url(svg)}"><figcaption>${cat}</figcaption>`;
+      if (cat === 'vehículo') f.querySelectorAll('img').forEach((i) => { i.style.width = 'auto'; });
+      row.appendChild(f);
+    }
+    document.body.appendChild(sec);
+  }
+</script>
+</body>
+</html>

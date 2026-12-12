@@ -88,5 +88,5 @@ export function followCamera(map, coord, bearingDeg) {
 
 export function fitRoute(map, coords) {
   const b = coords.reduce((acc, c) => acc.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
-  map.fitBounds(b, { padding: { top: 120, bottom: 260, left: 40, right: 40 }, pitch: 0, bearing: 0, duration: 800 });
+  map.fitBounds(b, { padding: { top: 120, bottom: 260, left: 40, right: 40 }, pitch: 0, bearing: 0, duration: 800, maxZoom: 17 });
 }

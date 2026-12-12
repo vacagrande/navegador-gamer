@@ -6,6 +6,9 @@ import { fetchRoute } from './routing.js';
 import { createNavigator } from './navigator.js';
 import { phraseFor, createSpeaker } from './voice.js';
 import { createSimulator } from './simulator.js';
+import { matchCategory, nearbyPlaces } from './categories.js';
+import { categoryFor, CATEGORY_LABELS } from './poi.js';
+import { haversineM } from './geo.js';
 
 const PARAMS = new URLSearchParams(location.search);
 const SIM = PARAMS.has('sim');
@@ -62,6 +65,7 @@ function setPanels(mode) {
   $('route-card').hidden = mode !== 'preview';
   $('arrived-card').hidden = mode !== 'arrived';
   $('btn-detour').hidden = !(SIM && mode === 'nav');
+  if (mode !== 'browse') $('place-card').hidden = true;
 }
 
 // ---------- Themes ----------
@@ -113,7 +117,10 @@ async function runSearch() {
   const q = $('q').value;
   const list = $('results');
   try {
-    const places = await searchPlaces(q, origin() || app.map.getCenter().toArray());
+    const type = matchCategory(q);
+    let places = type ? await nearbyOfType(type) : [];
+    if (!places.length) places = await searchPlaces(q, origin() || app.map.getCenter().toArray());
+    if (q !== $('q').value) return; // the user kept typing
     list.innerHTML = '';
     if (!q.trim()) { list.hidden = true; return; }
     if (!places.length) {
@@ -132,6 +139,19 @@ async function runSearch() {
     showToast('No pude buscar ahora. El servidor de búsqueda no responde.', runSearch);
   }
 }
+
+// Nearest places of a type ("farmacia") from the map data around you.
+const NEARBY_RADIUS_M = 1500;
+async function nearbyOfType(type) {
+  const map = app.map;
+  const here = origin() || map.getCenter().toArray();
+  if (map.getZoom() < 14 || haversineM(map.getCenter().toArray(), here) > NEARBY_RADIUS_M) {
+    map.jumpTo({ center: here, zoom: 15 });
+    await new Promise((resolve) => { map.once('idle', resolve); setTimeout(resolve, 5000); });
+  }
+  return nearbyPlaces(map.querySourceFeatures('openmaptiles', { sourceLayer: 'poi' }), here, type);
+}
+
 $('q').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 450); });
 $('search').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(searchTimer); $('q').blur(); runSearch(); });
 
@@ -141,6 +161,46 @@ function selectPlace(place) {
   $('q').blur();
   app.dest = place;
   computeRoute();
+}
+
+// ---------- Place card (tap an icon) ----------
+const PLACE_LAYERS = ['poi-icons', 'poi-other'];
+const TAP_SLOP_PX = 16;
+
+function placeAt(point) {
+  const box = [[point.x - TAP_SLOP_PX, point.y - TAP_SLOP_PX], [point.x + TAP_SLOP_PX, point.y + TAP_SLOP_PX]];
+  const hits = app.map.queryRenderedFeatures(box, { layers: PLACE_LAYERS });
+  let best = null, bestD = Infinity;
+  for (const f of hits) {
+    const p = app.map.project(f.geometry.coordinates);
+    const d = Math.hypot(p.x - point.x, p.y - point.y);
+    if (d < bestD) { best = f; bestD = d; }
+  }
+  return best;
+}
+
+function showPlaceCard(feature) {
+  const p = feature.properties || {};
+  const coord = feature.geometry.coordinates;
+  const type = CATEGORY_LABELS[categoryFor(p)] || 'Lugar';
+  const label = p['name:es'] || p.name || type;
+  const from = origin();
+  $('place-name').textContent = label;
+  $('place-type').textContent = from ? `${type} · a ${shortDist(haversineM(from, coord))}` : type;
+  $('place-go').onclick = () => { $('place-card').hidden = true; selectPlace({ label, coord }); };
+  $('place-card').hidden = false;
+}
+$('place-close').onclick = () => { $('place-card').hidden = true; };
+
+function onMapClick(e) {
+  if (app.mode !== 'browse') return;
+  const place = placeAt(e.point);
+  if (place) return showPlaceCard(place);
+  $('place-card').hidden = true;
+  if (SIM) {
+    app.simOrigin = e.lngLat.toArray();
+    setVehicle(app.map, app.simOrigin, 0);
+  }
 }
 
 // ---------- Route preview ----------
@@ -285,13 +345,9 @@ async function boot() {
   app.map = await createMap('map', app.theme, start);
   window.__app = app; // handy for debugging in the console
   setPanels('browse');
+  app.map.on('click', onMapClick);
   if (SIM) {
     setVehicle(app.map, app.simOrigin, 0);
-    app.map.on('click', (e) => {
-      if (app.mode !== 'browse') return;
-      app.simOrigin = e.lngLat.toArray();
-      setVehicle(app.map, app.simOrigin, 0);
-    });
     showToast('Modo simulación: toca el mapa para elegir el punto de partida y busca un destino.');
   } else {
     startGps();

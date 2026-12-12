@@ -21,7 +21,7 @@
 
   <div id="top" class="panel-wrap">
     <form id="search" class="panel" autocomplete="off">
-      <input id="q" type="search" placeholder="¿A dónde vamos?" enterkeyhint="search" aria-label="Buscar destino">
+      <input id="q" type="search" placeholder="¿A dónde? Ej: farmacia" enterkeyhint="search" aria-label="Buscar destino">
     </form>
     <ul id="results" class="panel" hidden></ul>
   </div>
@@ -38,6 +38,14 @@
   </div>
 
   <div id="bottom" class="panel-wrap bottom">
+    <div id="place-card" class="panel" hidden>
+      <div id="place-name" class="summary"></div>
+      <div id="place-type" class="sub"></div>
+      <div class="row">
+        <button id="place-close" class="btn ghost" type="button">Cerrar</button>
+        <button id="place-go" class="btn primary" type="button">Ir</button>
+      </div>
+    </div>
     <div id="route-card" class="panel" hidden>
       <div id="route-summary" class="summary"></div>
       <div id="route-dest" class="sub"></div>

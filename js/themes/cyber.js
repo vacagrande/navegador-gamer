@@ -1,13 +1,23 @@
 // "Cyberpunk": neon night-city theme (genre ambience, original design).
-import { GLYPHS } from './glyphs.js';
+import { CYBER_GLYPHS, glyphMarkup } from './glyphs.js';
 
-const NEON = { food: '#ff2bd6', cafe: '#ffb300', bar: '#ff2bd6', fuel: '#f5ff3b', health: '#ff3b5c', parking: '#00e5ff', shop: '#b14bff', bank: '#3bff9d', park: '#3bff9d' };
+const PLATE = '#0b0b10';
+const YELLOW = '#fcee0a', CYAN = '#00e5ff', RED = '#ff3b5c', MAGENTA = '#ff2bd6', GREEN = '#3bff9d';
+const LAVENDER = '#b8a9ff';
+const NEON = {
+  food: YELLOW, cafe: YELLOW, bar: MAGENTA, fuel: CYAN, health: RED, parking: CYAN, shop: YELLOW, bank: GREEN, park: GREEN,
+  lodging: MAGENTA, clothes: MAGENTA, store: YELLOW, sight: CYAN, school: CYAN, transit: CYAN, sport: GREEN,
+  beauty: MAGENTA, worship: YELLOW, other: LAVENDER,
+};
 
-function neonIcon(glyph, color) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
-<defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<path d="M10 4h36l6 6v36l-6 6H10l-6-6V10z" fill="#0a0612" stroke="${color}" stroke-width="2" filter="url(#g)"/>
-<g transform="translate(14 14) scale(1.17)" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#g)">${glyph}</g>
+// HUD marker: dark chamfered plate, bright edge, solid angular symbol.
+function hudIcon(glyph, color) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs><filter id="g" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<path data-plate="1" d="M14 5h45v45l-9 9H5V14z" fill="${PLATE}" fill-opacity="0.94" stroke="${color}" stroke-width="2.5" filter="url(#g)"/>
+<path d="M5 14V5h9z" fill="${color}"/>
+<path d="M36 59h14l9-9v-6" fill="none" stroke="${color}" stroke-width="5" stroke-opacity="0.55"/>
+<g data-solid="1" transform="translate(14 14) scale(1.5)" filter="url(#g)">${glyphMarkup(glyph, color, PLATE, 2.2)}</g>
 </svg>`;
 }
 
@@ -34,12 +44,12 @@ export const cyber = {
   mapStyle: { lineCap: 'round', casingScale: 3, glow: true, extrudeBuildings: true },
   backgroundPattern: null,
   parkPattern: null,
-  routeColor: '#f5ff3b',
+  routeColor: '#fcee0a',
   routeCasing: '#ff8a00',
   routeWidth: 7,
   routeDash: null,
   vehicleSvg: VEHICLE,
-  poiIcons: Object.fromEntries(Object.entries(GLYPHS).map(([k, g]) => [k, neonIcon(g, NEON[k])])),
+  poiIcons: Object.fromEntries(Object.entries(CYBER_GLYPHS).map(([k, g]) => [k, hudIcon(g, NEON[k])])),
   voice: {
     far: 'Aviso de sistema:', near: 'Desvío inminente:', now: 'Ejecuta ahora:',
     arrive: 'Destino alcanzado. Conexión finalizada.', reroute: 'Desvío detectado. Recalculando ruta.',

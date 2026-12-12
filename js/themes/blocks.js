@@ -2,54 +2,131 @@
 import { pixelSvg } from './pixel.js';
 
 const C = {
-  k: '#1b1b1b', s: '#8b8b8b', S: '#c6c6c6', w: '#ffffff', r: '#d1332e', R: '#8e1f1b',
-  g: '#4caf3a', G: '#2f7a24', b: '#7a4b23', B: '#4e2f14', y: '#f2c230', Y: '#b8860b',
-  u: '#3c6fd8', U: '#21418a', c: '#7fd0ff', o: '#e98b2a', n: '#5a3a1a',
+  k: '#1b1b1b', w: '#ffffff', i: '#d9d9d9', s: '#9a9a9a', S: '#5f5f5f',
+  r: '#e0392f', R: '#9c1f1a', p: '#ff8a80',
+  g: '#5bbf3a', G: '#2f7a24', l: '#8fe06a',
+  b: '#8a5a2b', B: '#553414', t: '#b9834a', n: '#6b3f1c',
+  y: '#f7d038', Y: '#c9941a', e: '#fff3a0',
+  u: '#3f76e4', U: '#2a4fa8', c: '#7fd0ff',
 };
 
-// Wraps a 12x12 drawing in an inventory-slot frame (14x14).
-function slot(rows) {
-  const edge = 'k'.repeat(14);
-  return [edge, ...rows.map((r) => `k${r.padEnd(12, '.').slice(0, 12).replace(/\./g, 's')}k`), edge];
-}
-const icon = (rows) => pixelSvg(slot(rows), C, 4);
+// 16x16 item sprites: dark outline, highlight top-left, shadow bottom-right.
+const icon = (rows) => pixelSvg(rows, C, 4);
 
 const ICONS = {
-  food: icon([
-    '.....G......', '.....bG.....', '...rrbrr....', '..rrrrrrr...', '.rwrrrrrrr..', '.rwrrrrrrr..',
-    '.rrrrrrrrr..', '.rrrrrrrRr..', '..rrrrrRr...', '..rrrrrrr...', '...rr.rr....', '............',
+  food: icon([ // apple
+    '................', '.........kk.....', '........kbk.kkk.', '........kbkkglk.',
+    '...kkkk.kbkgggk.', '..krrrrkkbkkkk..', '.krpprrrrrrrrk..', '.krpwrrrrrrrrRk.',
+    '.krprrrrrrrrrRk.', '.krrrrrrrrrrrRk.', '.krrrrrrrrrrRRk.', '.krrrrrrrrrrRRk.',
+    '..krrrrrrrrRRk..', '..kRrrrrrrRRRk..', '...kRRRkkRRRk...', '....kkk..kkk....',
   ]),
-  cafe: icon([
-    '............', '...w..w.....', '....w..w....', '.SSSSSSSS...', '.SnnnnnnSSS.', '.SnnnnnnS.S.',
-    '.SnnnnnnS.S.', '.SnnnnnnSSS.', '.SSSSSSSS...', '..SSSSSS....', '............', '............',
+  cafe: icon([ // steaming mug
+    '................', '....i..i..i.....', '...i..i..i......', '....i..i..i.....',
+    '................', '.kkkkkkkkkkk....', '.kwnnnnnnnwkkk..', '.kwwwwwwwwwkiik.',
+    '.kwwwwwwwwikkik.', '.kwwwwwwwwik.kik', '.kwwwwwwwwikkik.', '.kwwwwwwwiikiik.',
+    '.kwwwwwwiiikkk..', '.kiwwwwiiiik....', '..kkkkkkkkkk....', '................',
   ]),
-  bar: icon([
-    '.....bb.....', '.....bb.....', '.....GG.....', '.....GG.....', '....GGGG....', '...GGGGGG...',
-    '...GwwwwG...', '...GwYYwG...', '...GwwwwG...', '...GGGGGG...', '...GGGGGG...', '............',
+  bar: icon([ // foamy mug
+    '................', '...www.ww.......', '..wwwwwwwww.....', '.kwwwwwwwwwk....',
+    '.kwwewwwwewkkk..', '.kyyyyyyyyykyyk.', '.kyeyyyyyyYk.kyk', '.kyeyyyyyyYk.kyk',
+    '.kyeyyyyyyYk.kyk', '.kyeyyyyyyYkkyk.', '.kyeyyyyyyYkyk..', '.kyyyyyyyYYkk...',
+    '.kyyyyyyYYYk....', '.kYYYYYYYYYk....', '..kkkkkkkkk.....', '................',
   ]),
-  fuel: icon([
-    '..RRRR......', '..R..R......', '.rrrrrrrr...', '.rrrrrrrrR..', '.rryyyyrrR..', '.rryrrrrrR..',
-    '.rryyyrrrR..', '.rryrrrrrR..', '.rryrrrrrR..', '.rrrrrrrrR..', '..RRRRRRR...', '............',
+  fuel: icon([ // fuel can
+    '................', '....kkkkk.......', '....ksssk..kk...', '..kkkkkkkkkkik..',
+    '.krrrrrrrrrkkk..', '.krpprrrrrrrRk..', '.krprryyyyrrRk..', '.krprryrrrrrRk..',
+    '.krprryyyrrrRk..', '.krprryrrrrrRk..', '.krprryrrrrrRk..', '.krrrrrrrrrrRk..',
+    '.krrrrrrrrrRRk..', '.kRRRRRRRRRRRk..', '..kkkkkkkkkkk...', '................',
   ]),
-  health: icon([
-    '............', '.wwwwwwwwww.', '.wwwwrrwwww.', '.wwwwrrwwww.', '.wwwwrrwwww.', '.wrrrrrrrrw.',
-    '.wrrrrrrrrw.', '.wwwwrrwwww.', '.wwwwrrwwww.', '.wwwwrrwwww.', '.wwwwwwwwww.', '............',
+  health: icon([ // heart with a white cross
+    '................', '..kkkk....kkkk..', '.krrrrk..krrrrk.', 'krpprrrkkrrrrrRk',
+    'krpwrrrrrrrrrrRk', 'krprrrrwwrrrrrRk', 'krrrrrrwwrrrrrRk', 'krrrrwwwwwwrrrRk',
+    '.krrrwwwwwwrrRk.', '.krrrrrwwrrrrRk.', '..krrrrwwrrrRk..', '...krrrrrrrRk...',
+    '....krrrrrRk....', '.....krrrRk.....', '......krRk......', '.......kk.......',
   ]),
-  parking: icon([
-    '............', '.uuuuuuuuuu.', '.uwwwwwwuuu.', '.uwwuuuwwuu.', '.uwwuuuwwuu.', '.uwwwwwwuuu.',
-    '.uwwuuuuuuu.', '.uwwuuuuuuu.', '.uwwuuuuuuu.', '.uwwuuuuuuu.', '.uuuuuuuuuu.', '............',
+  parking: icon([ // sign on a post
+    '..kkkkkkkkkkkk..', '.kuuuuuuuuuuuUk.', '.kuwwwwwwwuuuUk.', '.kuwwuuuuwwuuUk.',
+    '.kuwwuuuuwwuuUk.', '.kuwwuuuuwwuuUk.', '.kuwwwwwwwuuuUk.', '.kuwwuuuuuuuuUk.',
+    '.kuwwuuuuuuuuUk.', '.kuwwuuuuuuuuUk.', '.kuUUUUUUUUUUUk.', '..kkkkkkkkkkkk..',
+    '......ksSk......', '......ksSk......', '......ksSk......', '......kkkk......',
   ]),
-  shop: icon([
-    '............', '.BBBBBBBBBB.', '.BbbbbbbbbB.', '.BbbbbbbbbB.', '.BBBBYYBBBB.', '.BbbbYYbbbB.',
-    '.BbbbbbbbbB.', '.BbbbbbbbbB.', '.BbbbbbbbbB.', '.BBBBBBBBBB.', '............', '............',
+  shop: icon([ // wooden chest
+    '................', '................', '..kkkkkkkkkkkk..', '.kbtttttttttbBk.',
+    '.kbttttttttttBk.', '.kbbbbbbbbbbbBk.', '.kkkkkkiikkkkkk.', '.kbtttkiSkttbBk.',
+    '.kbttttkkttttBk.', '.kbtttttttttbBk.', '.kbtttttttttbBk.', '.kbtttttttttbBk.',
+    '.kbbbbbbbbbbbBk.', '.kBBBBBBBBBBBBk.', '..kkkkkkkkkkkk..', '................',
   ]),
-  bank: icon([
-    '............', '....YYYY....', '..YYyyyyYY..', '..YyyYYyyY..', '.YyyYyyyyyY.', '.YyyyYYyyyY.',
-    '.YyyyyyYyyY.', '.YyyyYYyyyY.', '..YyyyYyyY..', '..YYyyyyYY..', '....YYYY....', '............',
+  bank: icon([ // gold bars
+    '................', '................', '................', '......kkkkkk....',
+    '.....keeeeyYk...', '....keyyyyYYk...', '....kyyyyyYYk...', '....kkkkkkkkk...',
+    '.kkkkkkk.kkkkkk.', 'keeeeyYkkeeeeyYk', 'keyyyYYkkeyyyYYk', 'kyyyyYYkkyyyyYYk',
+    'kkkkkkkkkkkkkkkk', '................', '................', '................',
   ]),
-  park: icon([
-    '....GGG.....', '...GgggG....', '..GggGggG...', '..GgggggG...', '...GgGgG....', '....GbG.....',
-    '.....b......', '.....b......', '.....b......', '...nnbnn....', '..nnnnnnn...', '............',
+  park: icon([ // blocky tree
+    '....kkkkkkkk....', '...kllgggggGk...', '..klllggggggGk..', '.kllggggggggGGk.',
+    '.klgggggggggGGk.', '.kggggglggggGGk.', '.kgggggggggGGGk.', '.kgGgggggGgGGGk.',
+    '..kGGGGGGGGGGk..', '...kkkkbBkkkk...', '......kbBk......', '......kbBk......',
+    '......kbBk......', '.....kkbBkk.....', '....kGgbBgGk....', '....kkkkkkkk....',
+  ]),
+  lodging: icon([ // bed
+    '................', '................', '................', '................',
+    '.kk.............', '.kbk............', '.kbkkkkkkkkkkkk.', '.kbkwwwkrrrrrrrk',
+    '.kbkwwiprrrrrrRk', '.kbkkkkkrrrrrrRk', '.kbbbbbbbbbbbbbk', '.kBBBBBBBBBBBBBk',
+    '.kbk.........kbk', '.kkk.........kkk', '................', '................',
+  ]),
+  clothes: icon([ // tunic
+    '................', '....kkk..kkk....', '..kkuuukkuuukk..', '.kuuuuuwwuuuuuk.',
+    'kuuuuuuuuuuuuuUk', 'kucuuuuuuuuuuUUk', 'kkkcuuuuuuuuuUkk', '..kcuuuuuuuuuUk.',
+    '..kcuuuuuuuuuUk.', '..kcuuuuuuuuuUk.', '..kuuuuuuuuuuUk.', '..kuuuuuuuuuUUk.',
+    '..kUUUUUUUUUUUk.', '..kkkkkkkkkkkkk.', '................', '................',
+  ]),
+  store: icon([ // green trading gem
+    '................', '................', '.....kkkkkk.....', '....kllllggk....',
+    '...kllwlgggGk...', '..kllwlggggGGk..', '.kllllggggggGGk.', '.kgggggggggGGGk.',
+    '.kggggggggGGGGk.', '..kgggggggGGGk..', '...kggggGGGGk...', '....kgggGGGk....',
+    '.....kgGGGk.....', '......kkkk......', '................', '................',
+  ]),
+  sight: icon([ // framed painting
+    '................', '.kkkkkkkkkkkkkk.', '.kbbbbbbbbbbbbk.', '.kbccccccccyybk.',
+    '.kbccccccccyybk.', '.kbccccccccccbk.', '.kbccclllccccbk.', '.kbcclllllcclbk.',
+    '.kbgllllgglllbk.', '.kbggggggggggbk.', '.kbGGgggGGgggbk.', '.kbbbbbbbbbbbbk.',
+    '.kkkkkkkkkkkkkk.', '................', '................', '................',
+  ]),
+  school: icon([ // book
+    '................', '..kkkkkkkkkkk...', '..krrrrrrrrrRk..', '..krpprrrrrrRk..',
+    '..krprryyyyrRk..', '..krprrrrrrrRk..', '..krprrrrrrrRk..', '..krprrrrrrrRk..',
+    '..krprrrrrrrRk..', '..krrrrrrrrrRk..', '..kRRRRRRRRRRk..', '..kwwwwwwwwwwk..',
+    '..kiiiiiiiiiik..', '...kkkkkkkkkkk..', '................', '................',
+  ]),
+  transit: icon([ // cart on rails
+    '................', '................', '................', '................',
+    'kkkkkkkkkkkkkkkk', 'kiiiiiiiiiiiissk', '.kissssssssssSk.', '.kssssssssssSSk.',
+    '..kssssssssSSk..', '..kSSSSSSSSSSk..', '..kkkkkkkkkkkk..', '...kSSk..kSSk...',
+    'bbbkkkkbbkkkkbbb', 'SSSSSSSSSSSSSSSS', '.b...b...b...b..', '................',
+  ]),
+  sport: icon([ // iron dumbbell
+    '................', '................', '................', '................',
+    '................', '.kkk........kkk.', 'kSiSk......kSiSk', 'kSiSkkkkkkkkSiSk',
+    'kSiSiiiiiiiiSiSk', 'kSSSkkkkkkkkSSSk', 'kSSSk......kSSSk', '.kkk........kkk.',
+    '................', '................', '................', '................',
+  ]),
+  beauty: icon([ // scissors
+    '..k..........k..', '..kk........kk..', '..kik......kik..', '...kik....kik...',
+    '....kik..kik....', '.....kikkik.....', '.....kSSSSk.....', '....kSk..kSk....',
+    '...kSk....kSk...', '.krrrrk..krrrrk.', '.kr..rk..kr..rk.', '.kr..rk..kr..rk.',
+    '.krrrrk..krrrrk.', '..kkkk....kkkk..', '................', '................',
+  ]),
+  worship: icon([ // golden bell
+    '.......kk.......', '......kYYk......', '.....kyyyYk.....', '....keyyyyYk....',
+    '....keyyyyYk....', '...keyyyyyyYk...', '...keyyyyyyYk...', '...keyyyyyyYk...',
+    '..keyyyyyyyyYk..', '..kyyyyyyyyYYk..', '.kyyyyyyyyyyYYk.', '.kkkkkkkkkkkkkk.',
+    '......kYYk......', '.......kk.......', '................', '................',
+  ]),
+  other: icon([ // wooden sign
+    '................', '................', '................', '..kkkkkkkkkkkk..',
+    '..ktttttttttbk..', '..ktnnnnnnntbk..', '..ktttttttttbk..', '..ktnnnnntttbk..',
+    '..kbbbbbbbbbbk..', '..kkkkkbBkkkkk..', '......kbBk......', '......kbBk......',
+    '......kbBk......', '.....kkbBkk.....', '....kgGgGgGk....', '....kkkkkkkk....',
   ]),
 };
 
