@@ -58,3 +58,10 @@ test('speaker interrupts only when asked', () => {
   createSpeaker(synth).say('urgente', {}, { interrupt: true });
   assert.deepEqual(synth.calls, ['cancel', 'speak:urgente']);
 });
+
+test('subtitles stay up longer for longer lines, within limits', async () => {
+  const { subtitleMs } = await import('../js/voice.js');
+  assert.equal(subtitleMs(''), 3000);
+  assert.ok(subtitleMs('En 200 metros, gira a la derecha en Calle Mayor.') > 3000);
+  assert.equal(subtitleMs('x'.repeat(1000)), 9000);
+});

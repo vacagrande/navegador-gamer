@@ -66,8 +66,17 @@ body[data-theme="western"] .panel { background-image: radial-gradient(circle at 
 body[data-theme="western"] .btn.primary { color: #f6ead0; }
 body[data-theme="western"] .chip.active { color: #f6ead0; }
 
-body[data-theme="city"] { --radius: 4px; --shadow: 0 3px 10px rgba(0,0,0,.45); }
-body[data-theme="city"] .panel, body[data-theme="city"] .chip, body[data-theme="city"] .btn { border-width: 1px; }
+body[data-theme="city"] { --radius: 0px; --shadow: none; }
+body[data-theme="city"] .panel, body[data-theme="city"] .chip, body[data-theme="city"] .btn { border-width: 0; }
+body[data-theme="city"] .btn.ghost { background: rgba(255,255,255,.12); }
 body[data-theme="city"] .hud-main { border-left: 6px solid var(--accent); }
 body[data-theme="city"] .hud-dist, body[data-theme="city"] .summary { font-weight: 700; letter-spacing: .02em; }
 body[data-theme="city"] .btn.primary, body[data-theme="city"] .chip.active { color: #101214; }
+
+/* Game-style extras (only themes that turn them on show them) */
+.subtitle { align-self: center; max-width: 92%; text-align: center; font-size: 18px; font-weight: 700; line-height: 1.3;
+  color: #fff; text-shadow: 0 0 3px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; pointer-events: none; }
+.where { align-self: flex-end; text-align: right; pointer-events: none; line-height: 1.05;
+  color: #fff; text-shadow: 0 0 4px #000, 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+.where-street { font-size: 22px; font-weight: 700; font-style: italic; letter-spacing: .01em; }
+.where-area { font-size: 15px; font-weight: 500; font-style: italic; opacity: .92; margin-top: 2px; }

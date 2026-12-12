@@ -43,7 +43,8 @@ function addOverlayLayers(map, theme) {
   if (theme.routeDash) routePaint['line-dasharray'] = theme.routeDash;
   map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': theme.routeDash ? 'butt' : 'round', 'line-join': 'round' }, paint: routePaint });
   map.addLayer({ id: 'destination', type: 'circle', source: 'destination',
-    paint: { 'circle-radius': 10, 'circle-color': theme.routeColor, 'circle-stroke-width': 4, 'circle-stroke-color': theme.hud.border } });
+    paint: { 'circle-radius': 10, 'circle-color': theme.destinationColor || theme.routeColor, 'circle-stroke-width': 4,
+      'circle-stroke-color': theme.destinationColor ? '#000000' : theme.hud.border } });
   map.addLayer({ id: 'vehicle', type: 'symbol', source: 'vehicle',
     layout: { 'icon-image': 'vehicle', 'icon-size': 1.4, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map',
       'icon-pitch-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
@@ -61,8 +62,8 @@ export function applyTheme(map, theme) {
   });
 }
 
-export async function createMap(container, theme, { center = [0, 20], zoom = 2 } = {}) {
-  const map = new maplibregl.Map({ container, style: buildStyle(theme), center, zoom, attributionControl: { compact: true } });
+export async function createMap(container, theme, { center = [0, 20], zoom = 2, pitch = 0 } = {}) {
+  const map = new maplibregl.Map({ container, style: buildStyle(theme), center, zoom, pitch, attributionControl: { compact: true } });
   await new Promise((resolve) => map.once('style.load', resolve));
   state.theme = theme;
   await addImages(map, theme);
@@ -82,8 +83,8 @@ export function setVehicle(map, coord, bearingDeg = 0) {
   map.getSource('vehicle')?.setData(pointFeature(coord, { bearing: bearingDeg }));
 }
 
-export function followCamera(map, coord, bearingDeg) {
-  map.easeTo({ center: coord, bearing: bearingDeg, pitch: 55, zoom: 17, duration: 900, offset: [0, 140] });
+export function followCamera(map, coord, bearingDeg, pitch = 55) {
+  map.easeTo({ center: coord, bearing: bearingDeg, pitch, zoom: 17, duration: 900, offset: [0, 140] });
 }
 
 export function fitRoute(map, coords) {

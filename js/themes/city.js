@@ -1,24 +1,17 @@
-// "Gran ciudad": sunny open-world crime-city minimap ambience (original design).
-import { CYBER_GLYPHS, glyphMarkup } from './glyphs.js';
+// "Gran ciudad": open-world city minimap ambience (original design, no game assets).
+import { CYBER_GLYPHS, glyphMarkup, haloMarkup } from './glyphs.js';
 
 const RIM = '#14181c';
 const WHITE = '#ffffff';
-const BLUE = '#3d8bd9', GREEN = '#4caf50', RED = '#e0453a', ORANGE = '#f28c28', YELLOW = '#e8b923';
-const PURPLE = '#9b59d0', PINK = '#e0569b', TEAL = '#1fa3a3', GREY = '#7d8790';
-const BLIP = {
-  food: ORANGE, cafe: ORANGE, bar: PINK, fuel: RED, health: RED, parking: BLUE, shop: YELLOW, bank: GREEN, park: GREEN,
-  lodging: PURPLE, clothes: PINK, store: YELLOW, sight: TEAL, school: BLUE, transit: BLUE, sport: GREEN,
-  beauty: PINK, worship: PURPLE, other: GREY,
-};
+const BLACK = '#000000';
 
-// Minimap blip: coloured disc with a dark rim and a white symbol.
-function blipIcon(glyph, color) {
+// Minimap-style marker: flat white silhouette with a thick black outline, straight on the map.
+function flatIcon(glyph) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-<circle cx="32" cy="34" r="27" fill="#000000" fill-opacity="0.35"/>
-<circle data-blip="1" cx="32" cy="32" r="26" fill="${color}" stroke="${RIM}" stroke-width="4"/>
-<circle cx="32" cy="32" r="21" fill="none" stroke="${WHITE}" stroke-opacity="0.35" stroke-width="1.5"/>
-<g transform="translate(16 16) scale(1.333)">${glyphMarkup(glyph, WHITE, color, 2.2)}</g>
-</svg>`;
+<g transform="translate(8 8) scale(2)">
+<g data-outline="1">${haloMarkup(glyph, BLACK, 3.2)}</g>
+${glyphMarkup(glyph, WHITE, BLACK, 2.2)}
+</g></svg>`;
 }
 
 // Sports car seen from above, pointing up (north).
@@ -39,21 +32,23 @@ export const city = {
   hud: {
     font: "'Oswald', sans-serif",
     fontCss: 'https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap',
-    bg: 'rgba(12,14,16,0.86)', fg: '#ffffff', accent: '#8fd14f', border: 'rgba(255,255,255,0.18)',
+    bg: 'rgba(0,0,0,0.72)', fg: '#ffffff', accent: '#8fd14f', border: 'transparent',
+    locationBanner: true, subtitles: true,
   },
   palette: {
-    background: '#2f363c', water: '#2c5a7e', park: '#3e6440', building: '#434b53', buildingOutline: '#2a3036',
-    roadMajor: '#eef1f3', roadMinor: '#b4bbc1', roadCasing: '#1c2125', label: '#ffffff', labelHalo: '#1c2125',
+    background: '#34414a', water: '#22435a', park: '#2f5638', building: '#3d4b55', buildingOutline: '#2b363e',
+    roadMajor: '#e9edef', roadMinor: '#a3afb6', roadCasing: '#1b2328', label: '#ffffff', labelHalo: '#11171b',
   },
-  mapStyle: { lineCap: 'round', casingScale: 1.5, labelFont: 'Noto Sans Bold' },
+  mapStyle: { lineCap: 'round', casingScale: 1.5, labelFont: 'Noto Sans Bold', browsePitch: 45, navPitch: 60 },
   backgroundPattern: null,
   parkPattern: null,
   routeColor: '#b25cf5',
   routeCasing: '#2a1440',
   routeWidth: 7,
   routeDash: null,
+  destinationColor: '#f5c400',
   vehicleSvg: VEHICLE,
-  poiIcons: Object.fromEntries(Object.entries(CYBER_GLYPHS).map(([k, g]) => [k, blipIcon(g, BLIP[k])])),
+  poiIcons: Object.fromEntries(Object.entries(CYBER_GLYPHS).map(([k, g]) => [k, flatIcon(g)])),
   voice: {
     far: 'Atento:', near: 'Prepárate,', now: '¡Ya!',
     arrive: 'Llegaste. Trabajo terminado.', reroute: 'Te saliste de la ruta. Recalculando el GPS.',

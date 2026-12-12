@@ -108,11 +108,26 @@ test('every icon is well-formed XML (no valueless attributes)', () => {
   }
 });
 
-test('city icons are round minimap blips with a white glyph and dark rim', () => {
+test('city icons are flat white silhouettes with a black outline, no disc', () => {
   for (const svg of Object.values(THEMES.city.poiIcons)) {
-    assert.ok(svg.includes('data-blip'), 'blip disc');
-    assert.ok(svg.includes('<circle'), 'round');
+    assert.ok(!svg.includes('<circle'), 'no disc');
+    assert.ok(svg.includes('data-outline'), 'black outline layer');
     assert.ok(svg.includes('fill="#ffffff"'), 'white glyph');
+  }
+});
+
+test('city theme turns on the game-style extras', () => {
+  const c = THEMES.city;
+  assert.equal(c.hud.locationBanner, true);
+  assert.equal(c.hud.subtitles, true);
+  assert.ok(c.mapStyle.browsePitch >= 30, 'tilted map while browsing');
+  assert.ok(c.mapStyle.navPitch > 55, 'steeper tilt while driving');
+  assert.match(c.destinationColor, /^#/);
+});
+
+test('other themes keep the extras off', () => {
+  for (const id of ['blocks', 'cyber', 'western']) {
+    assert.ok(!THEMES[id].hud.locationBanner && !THEMES[id].hud.subtitles, id);
   }
 });
 

@@ -4,11 +4,12 @@ import { createMap, applyTheme, setRoute, setVehicle, followCamera, fitRoute } f
 import { searchPlaces } from './search.js';
 import { fetchRoute } from './routing.js';
 import { createNavigator } from './navigator.js';
-import { phraseFor, createSpeaker } from './voice.js';
+import { phraseFor, createSpeaker, subtitleMs } from './voice.js';
 import { createSimulator } from './simulator.js';
 import { matchCategory, nearbyPlaces } from './categories.js';
 import { categoryFor, CATEGORY_LABELS } from './poi.js';
 import { haversineM } from './geo.js';
+import { nearestStreet, nearestArea } from './location.js';
 
 const PARAMS = new URLSearchParams(location.search);
 const SIM = PARAMS.has('sim');
@@ -27,6 +28,35 @@ const app = {
 };
 const REROUTE_BACKOFF_MS = 30000;
 const WAKE_TIP = 'Para que la pantalla no se apague: Ajustes › Pantalla y brillo › Bloqueo automático › Nunca.';
+
+// ---------- Voice + subtitles ----------
+let subTimer = null;
+function say(text, opts = {}) {
+  speaker.say(text, app.theme.voice, opts);
+  if (!app.theme.hud.subtitles || !text) return;
+  clearTimeout(subTimer);
+  $('subtitle').textContent = text;
+  $('subtitle').hidden = false;
+  subTimer = setTimeout(() => { $('subtitle').hidden = true; }, subtitleMs(text));
+}
+
+// ---------- "Where am I" banner (street + neighbourhood) ----------
+const WHERE_EVERY_MS = 2000;
+let whereAt = 0;
+function updateWhere(coord, force = false) {
+  const banner = $('where');
+  if (!app.theme.hud.locationBanner || !app.map || !coord) { banner.hidden = true; return; }
+  if (!force && Date.now() - whereAt < WHERE_EVERY_MS) return;
+  whereAt = Date.now();
+  const streets = app.map.querySourceFeatures('openmaptiles', { sourceLayer: 'transportation_name' });
+  const places = app.map.querySourceFeatures('openmaptiles', { sourceLayer: 'place' });
+  const street = nearestStreet(streets, coord);
+  const area = nearestArea(places, coord);
+  $('where-street').textContent = street || '';
+  $('where-area').textContent = area || '';
+  banner.hidden = !street && !area;
+}
+const browsePitch = () => app.theme.mapStyle?.browsePitch || 0;
 
 // ---------- UI helpers ----------
 function showToast(text, retry = null) {
@@ -66,6 +96,7 @@ function setPanels(mode) {
   $('arrived-card').hidden = mode !== 'arrived';
   $('btn-detour').hidden = !(SIM && mode === 'nav');
   if (mode !== 'browse') $('place-card').hidden = true;
+  if (mode !== 'nav') $('subtitle').hidden = true;
 }
 
 // ---------- Themes ----------
@@ -80,7 +111,10 @@ async function setTheme(id) {
   $('hud-font').href = hud.fontCss;
   document.body.dataset.theme = app.theme.id;
   document.querySelectorAll('.chip[data-theme]').forEach((c) => c.classList.toggle('active', c.dataset.theme === app.theme.id));
-  if (app.map) await applyTheme(app.map, app.theme);
+  if (!app.map) return;
+  await applyTheme(app.map, app.theme);
+  if (app.mode === 'browse') app.map.easeTo({ pitch: browsePitch(), duration: 600 });
+  app.map.once('idle', () => updateWhere(app.mode === 'nav' ? app.pos?.coord : origin(), true));
 }
 document.querySelectorAll('.chip[data-theme]').forEach((c) => { c.onclick = () => setTheme(c.dataset.theme); });
 
@@ -94,7 +128,8 @@ function onGps(p) {
   if (app.mode === 'nav') return handleFix(fix);
   if (app.map && app.mode === 'browse') {
     setVehicle(app.map, fix.coord, Number.isFinite(fix.headingDeg) ? fix.headingDeg : 0);
-    if (!app.centered) { app.centered = true; app.map.jumpTo({ center: fix.coord, zoom: 15 }); }
+    if (!app.centered) { app.centered = true; app.map.jumpTo({ center: fix.coord, zoom: 15, pitch: browsePitch() }); }
+    updateWhere(fix.coord);
   }
 }
 function onGpsError(err) {
@@ -200,6 +235,7 @@ function onMapClick(e) {
   if (SIM) {
     app.simOrigin = e.lngLat.toArray();
     setVehicle(app.map, app.simOrigin, 0);
+    updateWhere(app.simOrigin, true);
   }
 }
 
@@ -260,7 +296,7 @@ $('btn-start').onclick = () => {
   app.mode = 'nav';
   app.rerouteBlockedUntil = 0;
   setPanels('nav');
-  speaker.say(app.route.maneuvers[0].verbal, app.theme.voice);
+  say(app.route.maneuvers[0].verbal);
   if (SIM) startSim(app.route.coords);
   else if (app.pos) handleFix(app.pos);
 };
@@ -278,11 +314,12 @@ function handleFix(fix) {
   const s = app.nav.update(fix);
   const shown = s.status === 'offroute' ? fix.coord : s.snapped;
   setVehicle(app.map, shown, s.bearingDeg);
-  followCamera(app.map, shown, s.bearingDeg);
+  followCamera(app.map, shown, s.bearingDeg, app.theme.mapStyle?.navPitch);
   updateHud(s);
+  updateWhere(shown);
   if (s.announce) {
     const urgent = s.announce.stage === 'now' || s.announce.stage === 'arrive';
-    speaker.say(phraseFor(app.theme.voice, s.announce), app.theme.voice, { interrupt: urgent });
+    say(phraseFor(app.theme.voice, s.announce), { interrupt: urgent });
   }
   if (s.needsReroute && Date.now() >= app.rerouteBlockedUntil) reroute(fix.coord);
   if (s.status === 'arrived') arrive();
@@ -292,7 +329,7 @@ async function reroute(from) {
   if (app.rerouting) return;
   app.rerouting = true;
   const id = ++app.reqId;
-  speaker.say(app.theme.voice.reroute, app.theme.voice, { interrupt: true });
+  say(app.theme.voice.reroute, { interrupt: true });
   try {
     const r = await fetchRoute(from, app.dest.coord);
     if (id !== app.reqId || app.mode !== 'nav') return; // navigation ended meanwhile
@@ -331,7 +368,8 @@ function backToBrowse() {
   app.mode = 'browse';
   setRoute(app.map, null);
   setPanels('browse');
-  app.map.easeTo({ pitch: 0, bearing: 0, zoom: 15, center: origin() || app.map.getCenter() });
+  app.map.easeTo({ pitch: browsePitch(), bearing: 0, zoom: 15, center: origin() || app.map.getCenter() });
+  updateWhere(origin(), true);
 }
 $('btn-stop').onclick = backToBrowse;
 $('btn-done').onclick = backToBrowse;
@@ -341,13 +379,14 @@ $('btn-locate').onclick = () => { const o = origin(); if (o) app.map.easeTo({ ce
 // ---------- Boot ----------
 async function boot() {
   await setTheme(app.theme.id);
-  const start = SIM ? { center: app.simOrigin, zoom: 15 } : {};
+  const start = SIM ? { center: app.simOrigin, zoom: 15, pitch: browsePitch() } : {};
   app.map = await createMap('map', app.theme, start);
   window.__app = app; // handy for debugging in the console
   setPanels('browse');
   app.map.on('click', onMapClick);
   if (SIM) {
     setVehicle(app.map, app.simOrigin, 0);
+    app.map.once('idle', () => updateWhere(app.simOrigin, true));
     showToast('Modo simulación: toca el mapa para elegir el punto de partida y busca un destino.');
   } else {
     startGps();

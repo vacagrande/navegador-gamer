@@ -58,3 +58,8 @@ export function createSpeaker(synth = globalThis.speechSynthesis) {
 
   return { say, unlock, cancel: () => synth && synth.cancel() };
 }
+
+// How long an on-screen subtitle stays up: about 70 ms per character, 3–9 s.
+export function subtitleMs(text) {
+  return Math.min(9000, Math.max(3000, (text || '').length * 70));
+}
